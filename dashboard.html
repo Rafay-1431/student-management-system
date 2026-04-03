@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <title>Dashboard</title>
+</head>
+<body>
+    <a href="/index.html"></a>
+    <header>
+        <h2>Student Management System</h2>
+        <button id="logOut" class="btn">Logout</button>
+    </header>
+    <div class="table-container">
+    <table border="1" id="userTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Father Name</th>
+                <th>Email</th>
+                <th>CNIC</th>
+                <th>Course</th>
+                <th>Contact</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let loggedInUser = JSON.parse(localStorage.getItem('currentUser'));
+    let logoutBtn = document.getElementById('logOut');
+    let allUsers = JSON.parse(localStorage.getItem('allUser')) || [];
+let tableBody = document.getElementById('tableBody');
+
+function displayUsers() {
+    tableBody.innerHTML = ""; 
+
+    allUsers.forEach((user) => {
+        let row = `
+            <tr>
+                <td>${user.name}</td>
+                <td>${user.fatherName}</td>
+                <td>${user.email}</td>
+                <td>${user.cnic}</td>
+                <td>${user.courses}</td>
+                <td>${user.number}</td>
+            </tr>
+        `;
+        tableBody.innerHTML += row;
+    });
+}
+displayUsers();
+   if (!loggedInUser) {
+    Swal.fire({
+    title: 'Access Denied!',
+    html: 'Bhai, security system ne aapko pakar liya hai! <br> <b>Redirecting to Login...</b>',
+    icon: 'error',
+    iconColor: '#ff4757', 
+    timer: 4000,
+    timerProgressBar: true,
+    showConfirmButton: false,
+    allowOutsideClick: false,
+    
+   
+    customClass: {
+        popup: 'premium-swal-popup',
+        title: 'premium-swal-title',
+        htmlContainer: 'premium-swal-text'
+    },
+
+    showClass: {
+        popup: 'animate__animated animate__fadeInDown'
+    },
+    hideClass: {
+        popup: 'animate__animated animate__fadeOutUp'
+    },
+
+    didClose: () => {
+        window.location.href = "index.html";
+    }
+});
+
+} else {
+   
+console.log('correct')
+}
+logoutBtn.addEventListener('click' , () => {
+    Swal.fire({
+    title: 'Are you sure?',
+    text: "Do you really want to log out of your account?",
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#ff4757',
+    cancelButtonColor: '#2f3542',
+    confirmButtonText: 'Yes, Log me out',
+    cancelButtonText: 'No, stay here',
+    
+    customClass: {
+        popup: 'premium-swal-popup',
+        title: 'premium-swal-title',
+        htmlContainer: 'premium-swal-text'
+    },
+    backdrop: `rgba(0,0,0,0.6)`,
+    showClass: {
+        popup: 'animate__animated animate__fadeInUp' 
+    }
+}).then((result) => {
+    if (result.isConfirmed) {
+        // Success Toast
+        Swal.fire({
+            title: 'Logged Out',
+            text: 'See you again soon!',
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false,
+            timerProgressBar: true
+        }).then(() => {
+            localStorage.removeItem('currentUser');
+            window.location.href = "/index.html";
+        });
+    }
+});
+})
+</script>
+</body>
+</html>

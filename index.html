@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Saylani Clone Form</title>
+</head>
+
+<body>
+    <a href="/dashboard.html"></a>
+    <div class="containor" id="loginSection">
+        <h1>Login</h1>
+        <label>Email:</label>
+        <input type="email" id="loginEmail" placeholder="Enter registered email">
+        <label>Password</label>
+        <input type="password" placeholder="Enter your CINIC" id="loginPassword">
+        <button id="loginBTN" class="btn">Login</button>
+        <p id="logintoform">Don't Have an account?</p>
+    </div>
+
+    <div id="createAccount" class="containor createaccount" style="display: none;">
+    <h1>Create Account</h1>
+    <form id="createaccform">
+        <label for="userName">Name:</label>
+        <input type="text" id="userName" placeholder="Enter Your Name">
+
+        <label for="userEmail">Email:</label>
+        <input type="email" id="userEmail" placeholder="Enter Your Email">
+
+        <label for="userFather">Father Name:</label>
+        <input type="text" id="userFather" placeholder="Enter your father name">
+
+        <label>Select Gender:</label>
+        <div class="gender-container">
+            <input type="radio" id="male" name="gender" value="Male">
+            <label for="male" class="radio-label">Male</label>
+            
+            <input type="radio" id="female" name="gender" value="Female">
+            <label for="female" class="radio-label">Female</label>
+        </div>
+
+        <label for="userbirthDate">Date Of Birth:</label>
+        <input type="date" id="userbirthDate">
+
+        <label for="userCnic">CNIC:</label>
+        <input type="number" placeholder="Enter your CNIC" id="userCnic">
+
+        <label for="userNumber">Contact Number:</label>
+        <input type="number" id="userNumber" placeholder="Enter your active number">
+
+        <label for="Corses">Select Course:</label>
+        <select id="Corses">
+            <option value="" disabled selected>Choose a course</option>
+            <option value="Web & App">Web & App development</option>
+            <option value="Phyton programming">Python Programming</option>
+            <option value="Agentic AI">Agentic AI</option>
+            <option value="flutter App">Flutter App development with AI</option>
+            <option value="DG marketing">Digital Marketing</option>
+        </select>
+
+        <button type="submit" id="formSumbit" class="btn">Create Account</button>
+    </form>
+    <p id="formtologin">Already have an Account?</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let logintoform = document.getElementById('logintoform');
+let formtologin = document.getElementById('formtologin');
+let loginSection = document.getElementById('loginSection');
+let createSection = document.getElementById('createAccount');
+let login = document.getElementById('loginBTN');
+let createAccForm = document.getElementById('createaccform');
+let allUser = JSON.parse(localStorage.getItem('allUser')) || [];
+
+
+logintoform.addEventListener('click', () => {
+    loginSection.style.display = "none";
+    createSection.style.display = "block";
+})
+formtologin.addEventListener('click', () => {
+
+    createSection.style.display = "none";
+    loginSection.style.display = "block";
+})
+
+login.addEventListener('click', () => {
+
+    let loginEmail = document.getElementById('loginEmail').value;
+    let loginPassword = document.getElementById('loginPassword').value;
+
+    
+    if (loginEmail === "" || loginPassword === "") {
+        Swal.fire({
+            title: 'Credentials Missing',
+            text: 'Please enter your credentials to log in.',
+            icon: 'warning',
+            confirmButtonText: 'Try Again',
+            confirmButtonColor: '#007bff',
+            background: '#f8f9fa',
+        });
+    }
+    else {
+      
+     
+let foundUser = allUser.find(user => 
+    user.email == loginEmail && user.password == loginPassword
+);
+       if (foundUser) {
+    localStorage.setItem('currentUser', JSON.stringify(foundUser));
+
+
+    if (foundUser.isPasswordChanged === false) {
+        Swal.fire({
+            title: 'First Login!',
+            text: 'Security ke liye apna password change karein.',
+            icon: 'info',
+            confirmButtonText: 'Change Now'
+        }).then(() => {
+   
+            window.location.href = "change-password.html"; 
+        });
+    } else {
+        window.location.href = "dashboard.html";
+    }
+}
+        else{
+        loginPassword = "";
+Swal.fire({
+  title: 'Invalid Credentials',
+  text: 'The email or password you entered is incorrect. Please try again.',
+  icon: 'error',
+  confirmButtonText: 'Try Again',
+  confirmButtonColor: '#d33'
+});
+        }
+    }
+})
+
+createAccForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+   let userName = document.getElementById('userName').value.trim();
+    let userEmail = document.getElementById('userEmail').value.trim();
+    let userFather = document.getElementById('userFather').value.trim();
+    let genderElement = document.querySelector('input[name="gender"]:checked');
+    let dob = document.getElementById('userbirthDate').value;
+   let userCnic = document.getElementById('userCnic').value.trim();
+    let userNumber = document.getElementById('userNumber').value.trim();
+    let courses = document.getElementById('Corses').value;
+if (!userName || !userEmail || !genderElement || !dob || !userCnic || !courses) {
+        Swal.fire({
+    title: 'Missing Information',
+    text: 'Please fill in all the required fields to proceed.',
+    icon: 'warning', 
+    confirmButtonColor: '#007bff',
+    confirmButtonText: 'Understood'
+});
+        return;
+    }
+
+    if (!userEmail.includes('@')) {
+        return;
+    }
+    if (userCnic.length !== 13) {
+       Swal.fire({
+    title: 'Invalid CNIC Length',
+    text: 'CNIC must be exactly 13 digits long (without dashes).',
+    icon: 'warning',
+    confirmButtonColor: '#f39c12',
+    confirmButtonText: 'Correct It'
+});
+        return;
+    }
+    let gender = genderElement.value;
+    let userData = {
+        name: userName,
+        email: userEmail,
+        fatherName: userFather,
+        gender: gender,
+        dob: dob,
+        cnic: userCnic,
+        number: userNumber,
+        password: userCnic,
+    isPasswordChanged: false,
+        courses: courses,
+    }
+
+    let userExits = allUser.some(user => user.cnic === userCnic);
+
+    if (userExits) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Oops...',
+            text: 'Looks like you’re already part of the family! Try logging in instead.',
+        });
+    }
+    else {
+        allUser.push(userData);
+        localStorage.setItem('allUser', JSON.stringify(allUser));
+        createAccForm.reset();
+        Swal.fire({
+            title: 'Account Created!',
+            text: 'Redirecting you to dashboard...',
+            icon: 'success',
+            timer: 3000, 
+            timerProgressBar: true,
+            showConfirmButton: false, 
+            didClose: () => {
+                createSection.style.display = "none";
+                loginSection.style.display = "block";
+            }
+        });
+    }
+})
+</script>
+</body>
+
+</html>
